@@ -23,33 +23,58 @@ class _SearchPageState extends State<SearchPage> {
     'สถานีกลางกรุงเทพอภิวัฒน์',
     'เชียงใหม่',
     'อุบลราชธานี',
-    'ชุมทางหาดใหญ่'
+    'ชุมทางหาดใหญ่',
   ];
 
   @override
   void initState() {
     super.initState();
-    // ถ้าเป็นการเปลี่ยนตั๋ว ให้ดึงข้อมูลเดิมมาใส่ (Option) หรือเริ่มใหม่ก็ได้
-    // ในที่นี้ให้เริ่มกรอกใหม่ตามโจทย์ แต่จำนวนคนอาจจะเท่าเดิมได้
     if (widget.oldTicket != null) {
       passengers = widget.oldTicket!.passengers;
     }
   }
 
   void _search() {
+    // 1. เช็คว่ากรอกข้อมูลครบไหม
     if (origin == null || destination == null || travelDate == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('กรุณากรอกข้อมูลให้ครบถ้วน')),
-      );
-      return;
-    }
-    if (origin == destination) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ต้นทางและปลายทางต้องไม่ซ้ำกัน')),
+        const SnackBar(
+          content: Text('กรุณากรอกข้อมูลให้ครบถ้วน'),
+          backgroundColor: Colors.red,
+        ),
       );
       return;
     }
 
+    // 2. เช็คว่าต้นทางกับปลายทางซ้ำกันหรือไม่
+    if (origin == destination) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('ต้นทางและปลายทางต้องไม่ซ้ำกัน'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    // 3. [เงื่อนไขใหม่] เช็คว่าเส้นทางเกี่ยวข้องกับกรุงเทพฯ หรือไม่
+    // ต้องมีอย่างน้อย 1 ฝั่งที่เป็น 'สถานีกลางกรุงเทพอภิวัฒน์'
+    bool isOriginBangkok = origin == 'สถานีกลางกรุงเทพอภิวัฒน์';
+    bool isDestBangkok = destination == 'สถานีกลางกรุงเทพอภิวัฒน์';
+
+    if (!isOriginBangkok && !isDestBangkok) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'ต้องเลือกต้นทางหรือปลายทางเป็น สถานีกลางกรุงเทพอภิวัฒน์',
+          ),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
+    // ถ้าผ่านทุกเงื่อนไข ให้ไปหน้าเลือกตั๋ว
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -58,7 +83,7 @@ class _SearchPageState extends State<SearchPage> {
           destination: destination!,
           date: travelDate!,
           passengers: passengers,
-          oldTicket: widget.oldTicket, // ส่งตั๋วเดิมต่อไป
+          oldTicket: widget.oldTicket,
         ),
       ),
     );
@@ -68,8 +93,13 @@ class _SearchPageState extends State<SearchPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.oldTicket != null ? 'ค้นหาเที่ยวรถใหม่' : 'ค้นหาเที่ยวรถไฟ'),
-        leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Navigator.pop(context)),
+        title: Text(
+          widget.oldTicket != null ? 'ค้นหาเที่ยวรถใหม่' : 'ค้นหาเที่ยวรถไฟ',
+        ),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.pop(context),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -78,6 +108,14 @@ class _SearchPageState extends State<SearchPage> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(10),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey.withOpacity(0.2),
+                spreadRadius: 2,
+                blurRadius: 5,
+                offset: const Offset(0, 3),
+              ),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,47 +124,68 @@ class _SearchPageState extends State<SearchPage> {
                 Container(
                   margin: const EdgeInsets.only(bottom: 20),
                   padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(color: Colors.orange[100], borderRadius: BorderRadius.circular(8)),
+                  decoration: BoxDecoration(
+                    color: Colors.orange[100],
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                   child: const Row(
                     children: [
                       Icon(Icons.info, color: Colors.orange),
                       SizedBox(width: 10),
-                      Expanded(child: Text('กำลังทำการเปลี่ยนตั๋ว กรุณาเลือกเที่ยวรถใหม่')),
+                      Expanded(
+                        child: Text(
+                          'กำลังทำการเปลี่ยนตั๋ว กรุณาเลือกเที่ยวรถใหม่',
+                        ),
+                      ),
                     ],
                   ),
                 ),
-              const Text('ต้นทาง', style: TextStyle(fontWeight: FontWeight.bold)),
+              const Text(
+                'ต้นทาง',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
               DropdownButtonFormField<String>(
                 value: origin,
-                decoration: const InputDecoration(hintText: 'กรุณาเลือกสถานีต้นทาง'),
-                items: stations.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
+                decoration: const InputDecoration(
+                  hintText: 'กรุณาเลือกสถานีต้นทาง',
+                  border: OutlineInputBorder(),
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                ),
+                items: stations
+                    .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                    .toList(),
                 onChanged: (val) => setState(() => origin = val),
               ),
-              const SizedBox(height: 10),
-              
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('ไป-กลับ ?'),
-                  Switch(
-                    value: isRoundTrip, 
-                    activeColor: const Color(0xFF8B0000),
-                    onChanged: (val) => setState(() => isRoundTrip = val)
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 20),
 
-              const Text('ปลายทาง', style: TextStyle(fontWeight: FontWeight.bold)),
+              const Text(
+                'ปลายทาง',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
               DropdownButtonFormField<String>(
                 value: destination,
-                decoration: const InputDecoration(hintText: 'กรุณาเลือกสถานีปลายทาง'),
-                items: stations.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
+                decoration: const InputDecoration(
+                  hintText: 'กรุณาเลือกสถานีปลายทาง',
+                  border: OutlineInputBorder(),
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                ),
+                items: stations
+                    .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                    .toList(),
                 onChanged: (val) => setState(() => destination = val),
               ),
               const SizedBox(height: 20),
 
-              const Text('วันเดินทางไป', style: TextStyle(fontWeight: FontWeight.bold)),
+              const Text(
+                'วันเดินทางไป',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
               InkWell(
                 onTap: () async {
                   DateTime? picked = await showDatePicker(
@@ -138,17 +197,22 @@ class _SearchPageState extends State<SearchPage> {
                   if (picked != null) setState(() => travelDate = picked);
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 15),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 15,
+                  ),
                   decoration: BoxDecoration(
                     border: Border.all(color: Colors.grey),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(5),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(travelDate == null 
-                        ? 'วว/ดด/ปปปป' 
-                        : '${travelDate!.day}/${travelDate!.month}/${travelDate!.year + 543}'),
+                      Text(
+                        travelDate == null
+                            ? 'วว/ดด/ปปปป'
+                            : '${travelDate!.day}/${travelDate!.month}/${travelDate!.year + 543}',
+                      ),
                       const Icon(Icons.calendar_today),
                     ],
                   ),
@@ -156,23 +220,38 @@ class _SearchPageState extends State<SearchPage> {
               ),
               const SizedBox(height: 20),
 
-              const Text('จำนวนผู้โดยสาร', style: TextStyle(fontWeight: FontWeight.bold)),
+              const Text(
+                'จำนวนผู้โดยสาร',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   border: Border.all(color: Colors.grey),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(5),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     IconButton(
-                      icon: const Icon(Icons.remove_circle, color: Colors.orange),
+                      icon: const Icon(
+                        Icons.remove_circle,
+                        color: Colors.orange,
+                      ),
                       onPressed: () {
                         if (passengers > 1) setState(() => passengers--);
                       },
                     ),
-                    Text('$passengers', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    Text(
+                      '$passengers',
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     IconButton(
                       icon: const Icon(Icons.add_circle, color: Colors.orange),
                       onPressed: () {
@@ -186,7 +265,17 @@ class _SearchPageState extends State<SearchPage> {
 
               SizedBox(
                 width: double.infinity,
+                height: 50,
                 child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(
+                      0xFF8B0000,
+                    ), // สีแดงเลือดหมูแบบ รฟท.
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
                   onPressed: _search,
                   child: const Text('ค้นหา', style: TextStyle(fontSize: 18)),
                 ),

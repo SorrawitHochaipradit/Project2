@@ -114,12 +114,12 @@ class _LoginPageState extends State<LoginPage> {
               ),
               const SizedBox(height: 50),
               Container(
-                height: 100,
+                height: 300,
                 width: double.infinity,
                 decoration: const BoxDecoration(
                   image: DecorationImage(
                     image: NetworkImage(
-                      'https://cdn-icons-png.flaticon.com/512/325/325608.png',
+                      'https://png.pngtree.com/png-clipart/20230325/original/pngtree-train-thailand-yellow-png-image_9004382.png',
                     ),
                     fit: BoxFit.contain,
                   ),

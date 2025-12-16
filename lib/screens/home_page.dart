@@ -67,14 +67,19 @@ class HomePage extends StatelessWidget {
                   Container(
                     height: 100,
                     width: double.infinity,
+                    // ส่วนพื้นหลังสีส้มและขอบโค้ง
                     decoration: BoxDecoration(
                       color: Colors.orange,
                       borderRadius: BorderRadius.circular(10),
-                      image: const DecorationImage(
-                        image: NetworkImage(
-                          'https://png.pngtree.com/png-clipart/20230330/original/pngtree-train-thai-yellow-side-png-image_9009898.png',
-                        ),
-                        fit: BoxFit.cover,
+                    ),
+                    // ใช้ ClipRRect เพื่อตัดส่วนเกินของรูปภาพตามมุมโค้ง
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Image.network(
+                        'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/State_Railway_of_Thailand_Seal_with_name.svg/960px-State_Railway_of_Thailand_Seal_with_name.svg.png',
+                        // แนะนำ: BoxFit.contain เพื่อให้เห็นโลโก้ครบทั้งอัน ไม่โดนตัดหัวตัดท้าย
+                        // หรือถ้าอยากให้เต็มพื้นที่จริงๆ ให้เปลี่ยนเป็น BoxFit.cover (แต่ภาพจะซูม)
+                        fit: BoxFit.contain,
                       ),
                     ),
                   ),

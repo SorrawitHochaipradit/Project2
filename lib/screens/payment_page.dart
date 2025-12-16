@@ -46,7 +46,10 @@ class PaymentPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('ชำระเงิน'),
-        leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Navigator.pop(context)),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.pop(context),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -57,54 +60,109 @@ class PaymentPage extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(15),
-                boxShadow: [BoxShadow(color: Colors.grey.withOpacity(0.2), blurRadius: 5)],
+                boxShadow: [
+                  BoxShadow(color: Colors.grey.withOpacity(0.2), blurRadius: 5),
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(oldTicket != null ? 'สรุปการเปลี่ยนแปลงตั๋ว' : 'สรุปการจอง', 
-                       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF8B0000))),
+                  Text(
+                    oldTicket != null ? 'สรุปการเปลี่ยนแปลงตั๋ว' : 'สรุปการจอง',
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF8B0000),
+                    ),
+                  ),
                   const Divider(),
                   _buildSummaryRow('เส้นทาง', '$origin -> $destination'),
-                  _buildSummaryRow('วันที่', '${date.day}/${date.month}/${date.year + 543}'),
+                  _buildSummaryRow(
+                    'วันที่',
+                    '${date.day}/${date.month}/${date.year + 543}',
+                  ),
                   _buildSummaryRow('เวลา', '${trainInfo['dep']}'),
-                  _buildSummaryRow('ขบวน', '${trainInfo['type']} ${trainInfo['no']}'),
-                  _buildSummaryRow('ตู้', '${cabinInfo['code']} (${cabinInfo['class']})'),
+                  _buildSummaryRow(
+                    'ขบวน',
+                    '${trainInfo['type']} ${trainInfo['no']}',
+                  ),
+                  _buildSummaryRow(
+                    'ตู้',
+                    '${cabinInfo['code']} (${cabinInfo['class']})',
+                  ),
                   _buildSummaryRow('ผู้โดยสาร', '$passengers ท่าน'),
                   const Divider(),
                   if (oldTicket != null) ...[
-                    _buildSummaryRow('ราคาตั๋วเดิม', '${oldTicket!.totalPrice} บาท'),
+                    _buildSummaryRow(
+                      'ราคาตั๋วเดิม',
+                      '${oldTicket!.totalPrice} บาท',
+                    ),
                     _buildSummaryRow('ราคาตั๋วใหม่', '$totalPrice บาท'),
                     const Divider(),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('ส่วนต่างที่ต้องชำระ', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                        Text('$priceDiff บาท', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20, color: needToPayMore ? Colors.red : Colors.green)),
+                        const Text(
+                          'ส่วนต่างที่ต้องชำระ',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                        Text(
+                          '$priceDiff บาท',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 20,
+                            color: needToPayMore ? Colors.red : Colors.green,
+                          ),
+                        ),
                       ],
                     ),
                     if (!needToPayMore && totalPrice < oldTicket!.totalPrice)
-                      const Text('* ราคาตั๋วใหม่ถูกกว่า จะไม่มีการคืนเงินส่วนต่าง', style: TextStyle(color: Colors.red, fontSize: 12)),
+                      const Text(
+                        '* ราคาตั๋วใหม่ถูกกว่า จะไม่มีการคืนเงินส่วนต่าง',
+                        style: TextStyle(color: Colors.red, fontSize: 12),
+                      ),
                   ] else ...[
-                     Row(
+                    Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('ราคารวม', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                        Text('$totalPrice บาท', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20, color: Colors.red)),
+                        const Text(
+                          'ราคารวม',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                        Text(
+                          '$totalPrice บาท',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 20,
+                            color: Colors.red,
+                          ),
+                        ),
                       ],
                     ),
-                  ]
+                  ],
                 ],
               ),
             ),
             const SizedBox(height: 30),
             // แสดง QR Code เฉพาะเมื่อต้องจ่ายเงินเพิ่ม
             if (needToPayMore) ...[
-              const Text('สแกน QR Code เพื่อชำระเงิน', style: TextStyle(fontSize: 16)),
+              const Text(
+                'สแกน QR Code เพื่อชำระเงิน',
+                style: TextStyle(fontSize: 16),
+              ),
               const SizedBox(height: 20),
               Container(
                 padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.grey)),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(color: Colors.grey),
+                ),
                 child: const Icon(Icons.qr_code_2, size: 150),
               ),
               const SizedBox(height: 40),
@@ -117,8 +175,11 @@ class PaymentPage extends StatelessWidget {
                   // แปลงเวลาสตริง เช่น "07:30" ให้เป็น DateTime จริง
                   List<String> timeParts = trainInfo['dep'].split(':');
                   DateTime departureDateTime = DateTime(
-                    date.year, date.month, date.day, 
-                    int.parse(timeParts[0]), int.parse(timeParts[1])
+                    date.year,
+                    date.month,
+                    date.day,
+                    int.parse(timeParts[0]),
+                    int.parse(timeParts[1]),
                   );
 
                   final newTicket = Ticket(
@@ -145,23 +206,30 @@ class PaymentPage extends StatelessWidget {
                     context: context,
                     builder: (c) => AlertDialog(
                       title: const Text('สำเร็จ'),
-                      content: Text(oldTicket != null ? 'เปลี่ยนแปลงตั๋วเรียบร้อยแล้ว' : 'การจองเสร็จสมบูรณ์'),
+                      content: Text(
+                        oldTicket != null
+                            ? 'เปลี่ยนแปลงตั๋วเรียบร้อยแล้ว'
+                            : 'การจองเสร็จสมบูรณ์',
+                      ),
                       actions: [
                         TextButton(
                           onPressed: () {
                             Navigator.pop(c);
                             // กลับไปหน้าแรกสุด (Home)
-                            Navigator.popUntil(context, (route) => route.isFirst);
+                            Navigator.popUntil(
+                              context,
+                              (route) => route.isFirst,
+                            );
                           },
                           child: const Text('ตกลง'),
-                        )
+                        ),
                       ],
                     ),
                   );
                 },
                 child: const Text('เรียบร้อย', style: TextStyle(fontSize: 18)),
               ),
-            )
+            ),
           ],
         ),
       ),
@@ -174,8 +242,16 @@ class PaymentPage extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 120, child: Text(label, style: const TextStyle(color: Colors.grey))),
-          Expanded(child: Text(value, style: const TextStyle(fontWeight: FontWeight.w500))),
+          SizedBox(
+            width: 120,
+            child: Text(label, style: const TextStyle(color: Colors.grey)),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(fontWeight: FontWeight.w500),
+            ),
+          ),
         ],
       ),
     );
